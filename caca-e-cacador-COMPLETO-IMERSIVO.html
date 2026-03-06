@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>Caça e Caçador | Hunter and Hunted | Cacciatore e Preda</title>
+    <style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    font-family: 'Courier New', monospace;
+    background: #000;
+    overflow-x: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    touch-action: manipulation;
+}
+
+#app {
+    width: 100%;
+    max-width: 900px;
+    padding: 0.5rem;
+}
+
+/* Language Selection Screen */
+.lang-screen {
+    text-align: center;
+    padding: 2rem 1rem;
+}
+
+.lang-title {
+    color: #00ff00;
+    font-size: 2rem;
+    margin-bottom: 3rem;
+    text-shadow: 0 0 10px rgba(0,255,0,0.5);
+    line-height: 1.4;
+}
+
+.lang-subtitle {
+    color: #00ff00;
+    opacity: 0.8;
+    font-size: 0.9rem;
+    margin-bottom: 2rem;
+}
+
+.lang-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+.lang-btn {
+    padding: 1.5rem;
+    background: rgba(0,0,0,0.7);
+    border: 2px solid rgba(0,255,0,0.5);
+    color: #00ff00;
+    font-family: 'Courier New', monospace;
+    font-size: 1.125rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-align: left;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.lang-btn:hover, .lang-btn:active {
+    background: rgba(0,50,0,0.3);
+    border-color: #00ff00;
+    transform: scale(1.02);
+}
+
+/* Game Container */
+.game-container {
+    min-height: 90vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: background 1s;
+    padding: 0.5rem;
+}
+
+.game-box {
+    width: 100%;
+    max-width: 800px;
+    background: rgba(0,0,0,0.95);
+    border: 2px solid rgba(0,255,0,0.3);
+    padding: 2rem;
+    box-shadow: 0 0 40px rgba(0,255,0,0.15);
+    position: relative;
+}
+
+/* Text Content */
+.speaker {
+    color: #00ff00;
+    font-size: 0.875rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid rgba(0,255,0,0.3);
+    letter-spacing: 0.05em;
+}
+
+.text {
+    color: #00ff00;
+    font-size: 1rem;
+    line-height: 1.7;
+    margin-bottom: 2rem;
+    min-height: 300px;
+    white-space: pre-wrap;
+    text-shadow: 0 0 3px rgba(0,255,0,0.3);
+}
+
+/* Choice Buttons */
+.choices {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.choice-btn {
+    width: 100%;
+    padding: 1.25rem;
+    background: rgba(0,0,0,0.7);
+    border: 2px solid rgba(0,255,0,0.5);
+    color: #00ff00;
+    font-family: 'Courier New', monospace;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-align: left;
+    -webkit-tap-highlight-color: transparent;
+    min-height: 56px; /* Better touch target */
+}
+
+.choice-btn:hover, .choice-btn:active {
+    background: rgba(0,50,0,0.3);
+    border-color: #00ff00;
+    color: #00ff00;
+}
+
+/* Controls */
+.rec {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    color: #ff0000;
+    font-size: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    z-index: 10;
+}
+
+.rec-dot {
+    width: 8px;
+    height: 8px;
+    background: #ff0000;
+    border-radius: 50%;
+    animation: pulse 1s infinite;
+}
+
+.controls {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    display: flex;
+    gap: 0.5rem;
+    z-index: 10;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.control-btn, .lang-select {
+    padding: 0.5rem 0.75rem;
+    background: rgba(0,0,0,0.8);
+    border: 1px solid rgba(0,255,0,0.5);
+    color: #00ff00;
+    font-family: 'Courier New', monospace;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    min-height: 36px; /* Better touch target */
+}
+
+.control-btn:hover, .control-btn:active,
+.lang-select:hover, .lang-select:active {
+    background: rgba(0,50,0,0.3);
+    border-color: #00ff00;
+}
+
+/* Ending Box */
+.ending-box {
+    background: rgba(255,0,0,0.1);
+    border: 2px solid rgba(255,0,0,0.5);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+
+.ending-title {
+    color: #ff0000;
+    font-size: 1.5rem;
+    margin-bottom: 0.75rem;
+    letter-spacing: 0.1em;
+}
+
+.ending-desc {
+    color: #00ff00;
+    font-size: 0.875rem;
+    opacity: 0.8;
+    font-style: italic;
+    line-height: 1.5;
+}
+
+/* VHS Effects */
+.vhs-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.2;
+    background: repeating-linear-gradient(
+        0deg,
+        rgba(0,0,0,0.15) 0px,
+        rgba(0,0,0,0.15) 1px,
+        transparent 1px,
+        transparent 2px
+    );
+    animation: scanline 8s linear infinite;
+    z-index: 5;
+}
+
+.grain {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.08;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='2' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    z-index: 5;
+}
+
+/* Animations */
+@keyframes scanline {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(100%); }
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+}
+
+@keyframes glitch {
+    0% { transform: translate(0); }
+    20% { transform: translate(-2px, 2px); }
+    40% { transform: translate(-2px, -2px); }
+    60% { transform: translate(2px, 2px); }
+    80% { transform: translate(2px, -2px); }
+    100% { transform: translate(0); }
+}
+
+.glitch {
+    animation: glitch 0.3s infinite;
+}
+
+/* MOBILE OPTIMIZATIONS */
+@media (max-width: 768px) {
+    #app {
+        padding: 0.25rem;
+    }
+    
+    .game-box {
+        padding: 1.25rem;
+        border-width: 1px;
+    }
+    
+    .text {
+        font-size: 0.95rem;
+        min-height: 200px;
+        line-height: 1.6;
+    }
+    
+    .lang-title {
+        font-size: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .lang-subtitle {
+        font-size: 0.8rem;
+    }
+    
+    .lang-btn {
+        padding: 1.25rem;
+        font-size: 1rem;
+    }
+    
+    .choice-btn {
+        padding: 1rem;
+        font-size: 0.85rem;
+        min-height: 52px;
+    }
+    
+    .speaker {
+        font-size: 0.8rem;
+    }
+    
+    .ending-title {
+        font-size: 1.25rem;
+    }
+    
+    .ending-desc {
+        font-size: 0.8rem;
+    }
+    
+    .controls {
+        top: 0.5rem;
+        right: 0.5rem;
+        gap: 0.25rem;
+    }
+    
+    .rec {
+        top: 0.5rem;
+        left: 0.5rem;
+        font-size: 0.7rem;
+    }
+    
+    .control-btn, .lang-select {
+        padding: 0.4rem 0.6rem;
+        font-size: 0.7rem;
+        min-height: 32px;
+    }
+}
+
+/* VERY SMALL SCREENS */
+@media (max-width: 480px) {
+    .game-box {
+        padding: 1rem;
+    }
+    
+    .text {
+        font-size: 0.9rem;
+        min-height: 180px;
+    }
+    
+    .choice-btn {
+        font-size: 0.8rem;
+    }
+    
+    .lang-title {
+        font-size: 1.25rem;
+    }
+}
+
+/* Landscape mobile fix */
+@media (max-height: 600px) and (orientation: landscape) {
+    .game-container {
+        min-height: auto;
+        padding: 1rem 0.5rem;
+    }
+    
+    .text {
+        min-height: 150px;
+    }
+}
+    </style>
+</head>
+<body>
+<div id="app"></div>
+    <script>
+const story = {
+    intro: {
+      text: "Você é um espectador assistindo ao último vídeo publicado pelo canal 'Sem Medo'. O vídeo começa com interferência...",
+      background: "#000000",
+      vhsEffect: true,
+      choices: [
+        { text: "▶ PLAY", next: "video_start" }
+      ]
+    },
+    
+    video_start: {
+      text: "__ Tá ligado? Testando, 1, 2. Pode começar? Olá meus amigos, bem vindo ao canal Sem Medo, eu sou o Xavier, aqui comigo estão o Mephisto e na câmera o Luquinha. Fomos desafiados a vir a um lugar que, pelo que disseram, é um lugar onde se escuta muitas vozes e veem muitos vultos...",
+      background: "#0a0a0a",
+      speaker: "XAVIER",
+      vhsEffect: true,
+      choices: [
+        { text: "Continuar assistindo", next: "location_reveal" }
+      ]
+    },
+
+    location_reveal: {
+      text: "__ Mas, fala pra gente onde a gente tá Mephisto.\n\n__ No hospital espírita abandonado de Birigui. O manicômio Felicio Luchini.\n\n__ É isso aí, missão foi dada por vocês, e estamos aqui pra cumprir ela. Então bora lá pra dentro.",
+      background: "#0d0505",
+      speaker: "MEPHISTO",
+      vhsEffect: true,
+      sound: "static",
+      choices: [
+        { text: "Continuar", next: "entrance" }
+      ]
+    },
+
+    entrance: {
+      text: "__ Como vocês podem ver, o lugar tá abandonado. Aqui são... que horas são?\n\n__ Meia noite e meia.\n\n__ Valeu Luquinha, agora já passa das zero horas, então bora ligar nossos aparelhos e começar a ver o que dá.",
+      background: "#050a05",
+      speaker: "XAVIER",
+      vhsEffect: true,
+      choices: [
+        { text: "[Nos comentários] Não entrem!", next: "warning_ignored" },
+        { text: "Continuar assistindo em silêncio", next: "warning_ignored" }
+      ]
+    },
+
+    warning_ignored: {
+      text: "__ Opa, o medidor de campo já tá agitado.\n\n__ Caraca, isso que estamos só na porta. Filma o medidor aqui Luquinha.\n\n__ Caramba, o negócio tá piscando.\n\n__ Hahaha é fiote, pode vir sem medo que hoje tem.",
+      background: "#0a0505",
+      speaker: "MEPHISTO",
+      vhsEffect: true,
+      sound: "static",
+      choices: [
+        { text: "▶ Continuar", next: "forced_door" }
+      ]
+    },
+
+    forced_door: {
+      text: "Eles forçam a porta.\n\n__ Até que foi mais fácil do que eu esperava na real.\n\n__ Menos mal né.\n\n__ Pois bem senhoras e senhores, agora começa nossa caçada noturna. Mephisto meu querido, contextualiza pra galera o que é esse manicômio.",
+      background: "#000000",
+      speaker: "XAVIER",
+      vhsEffect: true,
+      choices: [
+        { text: "Ouvir a explicação", next: "hospital_history" }
+      ]
+    },
+
+    hospital_history: {
+      text: "__ Esse não era um manicômio normal. Quem é espírita ou tem parentes que frequentam já devem ter ouvido falar das cirurgias espirituais. Os médiuns vinham e invocavam espíritos de grandes médicos da história, e esses espíritos faziam a cirurgia de dentro do plano deles. Não era necessário remédios ou ferramentas cirúrgicas. Mas o real problema era que nem sempre funcionava.",
+      background: "#050505",
+      speaker: "MEPHISTO",
+      vhsEffect: true,
+      sound: "drone",
+      choices: [
+        { text: "▶", next: "first_detection" }
+      ]
+    },
+
+    first_detection: {
+      text: "__ Eita, acho que alguém tá simpatizando com sua história cara. Tá piscando feito louco.\n\n__ Quer ligar o microfone? Tentar captar algum sinal?\n\n__ Bora. Vamos ver no que vai dar.",
+      background: "#0a0000",
+      speaker: "XAVIER",
+      vhsEffect: true,
+      choices: [
+        { text: "Assistir", next: "first_voice" }
+      ]
+    },
+
+    first_voice: {
+      text: "__ VAAÃum....\n\n__ Opa, volta, volta. Captou alguma coisa.\n\n__ Vaaaaaaaaa...uuumm... aaaa.\n\n__ Espírito? O que você está tentando dizer?\n\n__ Que voz pesada...\n\n__ Vaa... um.. em.. boooo...raaa",
+      background: "#0f0000",
+      speaker: "VOZ DESCONHECIDA",
+      vhsEffect: true,
+      glitchLevel: 2,
+      sound: "static",
+      choices: [
+        { text: "Continuar", next: "voice_interpretation" }
+      ]
+    },
+
+    voice_interpretation: {
+      text: "__ Ele tá mandando a gente ir embora?\n\n__ Entendi isso também.\n\n__ Você quer que vamos embora? Quer que deixemos o lugar?\n\n__ Pee.. pee...\n\nUma outra voz aparece. Completamente diferente.\n\n__ Olá.",
+      background: "#000a00",
+      speaker: "NOVA VOZ",
+      vhsEffect: true,
+      glitchLevel: 3,
+      choices: [
+        { text: "▶", next: "andre_appears" }
+      ]
+    },
+
+    andre_appears: {
+      text: "__ Outro espírito? Olá. Está tudo bem? O que aconteceu com a outra voz?\n\n__ ... Bem... sim... dormindo.\n\n__ Oxi... sinistro.\n\n__ Tá uma energia estranha cara...",
+      background: "#000500",
+      speaker: "ANDRÉ",
+      vhsEffect: true,
+      glitchLevel: 2,
+      choices: [
+        { text: "Continuar", next: "mephisto_warning" }
+      ]
+    },
+
+    mephisto_warning: {
+      text: "__ E daí? Nosso canal é o sem medo tá lembrado.\n\n__ É isso aí.\n\n__ Mas não tá normal não cara... Vocês dois sabem que eu sinto mais as coisas... aquela outra voz, parecia estar gritando de desespero...\n\n__ Mephisto... relaxa cara. Não vou manchar a reputação do canal por uma sensação... sem medo cara.",
+      background: "#050000",
+      speaker: "MEPHISTO",
+      vhsEffect: true,
+      glitchLevel: 1,
+      choices: [
+        { text: "[Se você fosse o Xavier] Ouvir o Mephisto", next: "listen_to_mephisto", state: { trustMephisto: 1 } },
+        { text: "[Se você fosse o Xavier] Continuar a investigação", next: "ignore_mephisto", state: { trustMephisto: -1 } },
+        { text: "Apenas assistir", next: "spirit_guide" }
+      ]
+    },
+
+    listen_to_mephisto: {
+      text: "TIMELINE ALTERNATIVA:\n\nXavier pensa por um momento...\n\n__ Sabe de uma? Você tem razão Mephisto. Essa energia tá muito estranha. Vamos voltar e investigar melhor antes. Podemos voltar outro dia mais preparados.\n\n__ Valeu parceiro. Eu não tava me sentindo bem mesmo.\n\nEles começam a caminhar de volta para a saída...",
+      background: "#000f00",
+      speaker: "XAVIER [ALT]",
+      vhsEffect: true,
+      choices: [
+        { text: "Assistir o que acontece", next: "alternative_escape_attempt" }
+      ]
+    },
+
+    alternative_escape_attempt: {
+      text: "Mas quando chegam à porta de entrada...\n\n__ Cara... a porta tá trancada.\n\n__ Como assim? A gente acabou de entrar.\n\n__ Tá trancada por fora.\n\nO medidor de campo começa a enlouquecer. Todas as leituras disparam ao máximo.\n\n__ ... Não... podem... sair...\n\nA voz do \"André\" soa muito mais ameaçadora agora.",
+      background: "#0a0000",
+      speaker: "ANDRÉ",
+      vhsEffect: true,
+      glitchLevel: 4,
+      sound: "static",
+      choices: [
+        { text: "Tentar arrombar a porta", next: "force_door_alt" },
+        { text: "Procurar outra saída", next: "search_exit_alt" }
+      ]
+    },
+
+    force_door_alt: {
+      text: "__ VAMOS! TODOS JUNTOS!\n\nEles se jogam contra a porta com toda força. Uma vez. Duas vezes. Três vezes.\n\nA porta começa a ceder. Na quarta investida, ela se abre!\n\n__ CORRAM!\n\nEles saem correndo do manicômio. A câmera está tremendo violentamente. Quando olham para trás, veem uma figura na janela do segundo andar, observando.\n\nMas eles estão FORA.",
+      background: "#001a00",
+      speaker: "XAVIER",
+      vhsEffect: true,
+      glitchLevel: 5,
+      isEnding: true,
+      ending: "FINAL 1: INTUIÇÃO SALVADORA",
+      endingDescription: "Vocês ouviram os instintos de Mephisto e conseguiram escapar antes que fosse tarde demais. O vídeo termina com eles ofegantes, mas vivos. Nos comentários, alguém reconhece a figura na janela como o Dr. André Felicio, o fundador do hospital que desapareceu misteriosamente em 1987.",
+      choices: [
+        { text: "Recomeçar", next: "intro" },
+        { text: "Ver estatísticas", next: "stats" }
+      ]
+    },
+
+    search_exit_alt: {
+      text: "__ Vamos procurar outra saída! Deve ter uma porta de emergência!\n\nEles correm pelos corredores. Mephisto encontra uma janela.\n\n__ AQUI! ESSA JANELA!\n\n__ É o segundo andar cara!\n\n__ MELHOR QUEBRAR A PERNA DO QUE FICAR AQUI!\n\nLuquinha joga a câmera pela janela primeiro, depois eles pulam um a um. O impacto é doloroso, mas eles conseguem. Correndo e mancando, eles se afastam do hospital.",
+      background: "#000a05",
+      speaker: "MEPHISTO",
+      vhsEffect: true,
+      glitchLevel: 5,
+      jumpScare: true,
+      isEnding: true,
+      ending: "FINAL 2: FUGA DESESPERADA",
+      endingDescription: "Vocês escaparam pulando de uma janela do segundo andar. Xavier fraturou o tornozelo, Luquinha machucou as costelas, mas todos sobreviveram. O vídeo termina com eles no hospital (um hospital real desta vez). Eles nunca mais voltaram a gravar vídeos de terror.",
+      choices: [
+        { text: "Recomeçar", next: "intro" },
+        { text: "Ver estatísticas", next: "stats" }
+      ]
+    },
+
+    ignore_mephisto: {
+      text: "TIMELINE ALTERNATIVA:\n\n__ Mephisto... relaxa cara. Vamos continuar. Isso aqui é ouro pra gente.\n\nMephisto suspira, visivelmente desconfortável.\n\n__ Tá... mas qualquer coisa mais estranha, a gente sai. Combinado?\n\n__ Combinado parceiro.\n\n__ Sem ... medo... eu... guiar.",
+      background: "#050000",
+      speaker: "XAVIER [ALT]",
+      vhsEffect: true,
+      choices: [
+        { text: "Continuar", next: "spirit_guide" }
+      ]
+    },
+
+    spirit_guide: {
+      text: "__ Aí ó. O espírito vai guiar a gente.\n\n__ Espírito, você ainda está aqui?\n\n__ ... Olá...\n\n__ Oi, você pode nos dizer como se chama?\n\n__ ...Olá... André...\n\n__ André, um belo nome.\n\n__ Obrigado... venha... a frente... não estou... aqui...",
+      background: "#000a00",
+      speaker: "ANDRÉ",
+      vhsEffect: true,
+      glitchLevel: 2,
+      sound: "drone",
+      choices: [
+        { text: "Continuar", next: "following_andre" }
+      ]
+    },
+
+    following_andre: {
+      text: "__ Vamos aonde ele tá indicando?\n\n__ Eu acho uma péssima ideia...\n\n__ Bora, sem medo.\n\n__ Aqui aonde André?\n\n__ ... Luzes... farei... força...\n\nO medidor de ondas começa a piscar mais forte quando eles apontam numa direção específica.",
+      background: "#050500",
+      speaker: "XAVIER",
+      vhsEffect: true,
+      glitchLevel: 2,
+      choices: [
+        { text: "[Investigar antes] Perguntar mais sobre André", next: "investigate_andre", state: { hasInvestigated: true } },
+        { text: "Seguir o sinal", next: "corridor" }
+      ]
+    },
+
+    investigate_andre: {
+      text: "DECISÃO CRÍTICA:\n\n__ Espera aí. André, antes de irmos... você pode nos contar o que aconteceu com você? Como você morreu?\n\nSilêncio tenso. O medidor para de piscar por um momento.\n\n__ ...Eu... não... morri...\n\n__ Como assim não morreu? Você não é um espírito?\n\n__ ...Sou... mas... não... como... pensam...",
+      background: "#050005",
+      speaker: "XAVIER",
+      vhsEffect: true,
+      glitchLevel: 3,
+      sound: "static",
+      choices: [
+        { text: "Pressionar para mais respostas", next: "truth_revealed" },
+        { text: "Deixar pra lá e seguir", next: "corridor" }
+      ]
+    },
+
+    truth_revealed: {
+      text: "__ Explica melhor André. O que você quer dizer?\n\nO aparelho começa a fazer sons estranhos. Ruídos. Interferências. E então...\n\n__ ...AJUDA... ELE... PRENDEU... NÓS...\n\nA primeira voz! A que estava gritando!\n\n__ ...NÃO... CONFIEM... ANDRÉ... ARMADILHA...\n\n__ Puta merda... Mephisto tinha razão.",
+      background: "#0a0000",
+      speaker: "PRIMEIRA VOZ",
+      vhsEffect: true,
+      glitchLevel: 5,
+      sound: "scream",
+      jumpScare: true,
+      choices: [
+        { text: "SAIR IMEDIATAMENTE", next: "smart_escape" },
+        { text: "Confrontar a entidade", next: "confrontation" }
+      ]
+    },
+
+    smart_escape: {
+      text: "__ SAIAM! SAIAM AGORA!\n\nXavier grita e todos correm para a saída. Mas a porta está... aberta?\n\nEles saem sem olhar para trás. Quando chegam ao carro, ofegantes, olham para o prédio.\n\nTodas as luzes do segundo andar acendem de uma vez. E apagam. E acendem novamente.\n\nMas eles estão fora. Vivos.\n\n__ Cara... a gente quase...\n\n__ Eu sei...",
+      background: "#001000",
+      speaker: "TODOS",
+      vhsEffect: true,
+      glitchLevel: 4,
+      isEnding: true,
+      ending: "FINAL 3: INVESTIGADORES EXPERIENTES",
+      endingDescription: "Vocês fizeram as perguntas certas e descobriram a armadilha antes de cair nela. As outras vozes conseguiram avisar através do medidor. Este vídeo se tornou viral e vocês foram convidados para programas de TV para contar a experiência. O canal 'Sem Medo' se tornou referência em investigação paranormal responsável.",
+      choices: [
+        { text: "Recomeçar", next: "intro" },
+        { text: "Ver estatísticas", next: "stats" }
+      ]
+    },
+
+    confrontation: {
+      text: "__ NÃO! Não vamos fugir. Vamos acabar com isso!\n\n__ Xavier, você tá maluco?!\n\n__ Talvez. Mas se a gente não fizer nada, esse demônio vai continuar pegando outras pessoas!\n\n__ ...INSOLENTES...\n\nA voz de André soa profunda e distorcida agora. O verdadeiro André.",
+      background: "#0f0000",
+      speaker: "XAVIER",
+      vhsEffect: true,
+      glitchLevel: 5,
+      sound: "drone",
+      choices: [
+        { text: "Usar o equipamento contra ele", next: "equipment_attack" },
+        { text: "Tentar exorcismo", next: "exorcism_attempt" }
+      ]
+    },
+
+    equipment_attack: {
+      text: "__ LUQUINHA! AUMENTA TODAS AS FREQUÊNCIAS NO MÁXIMO!\n\n__ TÁ MALUCO?\n\n__ FAZ!\n\nLuquinha gira todos os botões. O medidor de EMF, o gravador de EVP, tudo no máximo. A interferência é ensurdecedora.\n\n__ AAAARRRGGGHHH\n\nA voz de André grita de dor.\n\n__ TÁ FUNCIONANDO! CONTINUEM!",
+      background: "#1a0000",
+      speaker: "XAVIER",
+      vhsEffect: true,
+      glitchLevel: 6,
+      sound: "scream",
+      jumpScare: true,
+      choices: [
+        { text: "Continuar o ataque", next: "equipment_victory" }
+      ]
+    },
+
+    equipment_victory: {
+      text: "As luzes piscam violentamente. O prédio inteiro treme. E então... silêncio.\n\nO medidor para completamente. Nenhuma leitura. Zero.\n\n__ ...Funcionou?\n\n__ Acho que sim...\n\nEles ouvem um som. Muitos sons. Vozes. Mas agora... agradecendo. Dezenas de vozes dizendo \"obrigado\" em uníssono. E então, nada.\n\n__ A gente... libertou eles.",
+      background: "#000a0a",
+      speaker: "MEPHISTO",
+      vhsEffect: true,
+      glitchLevel: 1,
+      isEnding: true,
+      ending: "FINAL 4: OS LIBERTADORES",
+      endingDescription: "Vocês usaram o próprio equipamento de caça fantasmas para disrumpir a entidade maligna. As almas aprisionadas foram libertas. Este vídeo se tornou o mais assistido do canal com 12 milhões de visualizações. Pesquisadores paranormais do mundo inteiro estudam esta gravação até hoje.",
+      choices: [
+        { text: "Recomeçar", next: "intro" },
+        { text: "Ver estatísticas", next: "stats" }
+      ]
+    },
+
+    exorcism_attempt: {
+      text: "__ Mephisto! Você lembra daquelas orações que sua avó te ensinou?\n\n__ Lembro sim!\n\n__ ENTÃO REZA! REZA ALTO!\n\nMephisto começa a recitar orações de proteção. Xavier se junta. Até Luquinha, ateu convicto, começa a rezar qualquer coisa que vem à cabeça.\n\n__ ...PAREM... ISSO... DOI...",
+      background: "#0a0000",
+      speaker: "MEPHISTO",
+      vhsEffect: true,
+      glitchLevel: 5,
+      sound: "static",
+      choices: [
+        { text: "Continuar rezando", next: "exorcism_partial" }
+      ]
+    },
+
+    exorcism_partial: {
+      text: "A entidade luta. Eles sentem uma força tentando sufocá-los. Mas continuam. As orações ficam mais altas.\n\nE então... a presença diminui. Não desaparece completamente, mas enfraquece o suficiente.\n\n__ CORRAM! ENQUANTO ELE TÁ FRACO!\n\nEles fogem. A entidade está fraca demais para impedir. Mas vocês sabem... ela ainda está lá. Apenas... contida. Por ora.",
+      background: "#050505",
+      speaker: "XAVIER",
+      vhsEffect: true,
+      glitchLevel: 4,
+      isEnding: true,
+      ending: "FINAL 5: CONTENÇÃO ESPIRITUAL",
+      endingDescription: "Vocês não destruíram a entidade, mas a enfraqueceram o suficiente para escapar. Depois deste incidente, Xavier contatou um padre local que organizou uma cerimônia de bênção no hospital. A atividade paranormal diminuiu 90%, mas nunca cessou completamente. Alguns dizem que ainda podem ouvir sussurros à noite...",
+      choices: [
+        { text: "Recomeçar", next: "intro" },
+        { text: "Ver estatísticas", next: "stats" }
+      ]
+    },
+
+    corridor: {
+      text: "Eles adentram mais a fundo, passando da recepção para as salas internas. Há quartos um ao lado do outro. Portas abertas e fechadas por todo o corredor.\n\nNo final do corredor, tem uma sala com a escrita: 'CIRURGIAS ESPIRITUAIS'.\n\n__ ...Entrem... estou aqui...",
+      background: "#030303",
+      speaker: "ANDRÉ",
+      vhsEffect: true,
+      glitchLevel: 3,
+      sound: "drone",
+      choices: [
+        { text: "Assistir", next: "final_warning" }
+      ]
+    },
+
+    final_warning: {
+      text: "__ Galera... vou falar pela última vez. Esse espírito não é coisa boa. Vamos embora por favor.\n\n__ Cara, nós não vamos embora. Se tu continuar com essa conversa, eu vou pensar seriamente sobre sua participação no projeto Gabriel... tu tá estragando o vídeo cara. Vai ficar mais caro pra editar depois. Para de chorar e entra na onda, se tu realmente quiser ficar no canal.",
+      background: "#050000",
+      speaker: "MEPHISTO / XAVIER",
+      vhsEffect: true,
+      glitchLevel: 2,
+      choices: [
+        { text: "[Como espectador] Se você fosse o Xavier...", next: "player_choice_xavier" },
+        { text: "Apenas assistir ao desastre", next: "mephisto_accepts" }
+      ]
+    },
+
+    player_choice_xavier: {
+      text: "MOMENTO DE ESCOLHA CRÍTICA:\n\nSe VOCÊ fosse o Xavier neste momento, o que faria?",
+      background: "#000000",
+      speaker: "ESCOLHA DO JOGADOR",
+      vhsEffect: true,
+      choices: [
+        { text: "Apoiar Mephisto e sair", next: "xavier_apologizes" },
+        { text: "Pressionar Mephisto a continuar", next: "mephisto_accepts" },
+        { text: "Entrar sozinho", next: "xavier_enters_alone" }
+      ]
+    },
+
+    xavier_apologizes: {
+      text: "TIMELINE ALTERNATIVA:\n\n__ Sabe de uma, Mephisto? Você tá certo. Desculpa cara. Eu tava muito focado no canal e esqueci que somos amigos primeiro. Vamos sair. Não vale a pena.\n\n__ Sério mano?\n\n__ Sério. Bora embora.\n\nQuando eles se viram para sair, a porta da sala de cirurgia se abre sozinha. Um jaleco azul flutua no ar.\n\n__ CORRAM!",
+      background: "#0a0000",
+      speaker: "XAVIER [ALT]",
+      vhsEffect: true,
+      glitchLevel: 5,
+      jumpScare: true,
+      sound: "scream",
+      choices: [
+        { text: "Fugir juntos", next: "escape_together" }
+      ]
+    },
+
+    escape_together: {
+      text: "Eles correm. O jaleco os persegue pelo corredor, flutuando com velocidade impossível. Portas batem. Luzes piscam.\n\nMas eles são três. Juntos. Mephisto tropeça, Xavier o levanta. Luquinha mantém a câmera, servindo de luz.\n\nChegam à porta da frente. Está trancada.\n\n__ A JANELA!\n\nQuebram a janela e pulam. O jaleco para na moldura da janela, incapaz de sair. Eles conseguiram.",
+      background: "#001000",
+      speaker: "TODOS",
+      vhsEffect: true,
+      glitchLevel: 4,
+      isEnding: true,
+      ending: "FINAL 6: A AMIZADE VENCEU",
+      endingDescription: "Vocês priorizaram a amizade sobre o canal. Este vídeo não foi publicado inicialmente, mas 2 anos depois Xavier o editou e publicou com uma mensagem: 'Amigos são mais importantes que views'. O vídeo viralizou por motivos completamente diferentes, se tornando um símbolo de amizade genuína. O canal mudou de foco para conteúdo de mistérios sem risco real.",
+      choices: [
+        { text: "Recomeçar", next: "intro" },
+        { text: "Ver estatísticas", next: "stats" }
+      ]
+    },
+
+    xavier_enters_alone: {
+      text: "TIMELINE ALTERNATIVA:\n\n__ Sabe de uma? Vocês dois esperem aqui. Eu vou sozinho.\n\n__ Xavier...\n\n__ Não discute. Se algo der errado, pelo menos vocês estarão seguros pra chamar ajuda.\n\nXavier entra na sala sozinho. A porta se fecha atrás dele.\n\n__ XAVIER!\n\nMephisto e Luquinha tentam abrir, mas não conseguem.",
+      background: "#050000",
+      speaker: "XAVIER [ALT]",
+      vhsEffect: true,
+      glitchLevel: 3,
+      choices: [
+        { text: "Ver o que acontece dentro", next: "xavier_sacrifice" }
+      ]
+    },
+
+    xavier_sacrifice: {
+      text: "Dentro da sala, Xavier vê o jaleco.\n\n__ Então é você que quer alguém né? Toma. Eu sou o líder. A culpa é minha. Deixa eles em paz.\n\nEle veste o jaleco.\n\nPor um momento, nada acontece. Então Xavier sente... algo entrando nele. Mas ele luta. Com todas as forças.\n\n__ NÃO... VAI... TER...\n\nA entidade tenta possuí-lo completamente, mas Xavier resiste. É uma batalha mental. Ele não pode vencer... mas pode segurar tempo suficiente.\n\n__ MEPHISTO! LUQUINHA! SAIAM! SAIAM AGORA!\n\nA porta se abre. Eles hesitam.\n\n__ SAIAM!\n\nEles correm, lágrimas nos olhos.",
+      background: "#0a0000",
+      speaker: "XAVIER [ALT]",
+      vhsEffect: true,
+      glitchLevel: 6,
+      jumpScare: true,
+      sound: "scream",
+      isEnding: true,
+      ending: "FINAL 7: O SACRIFÍCIO DO LÍDER",
+      endingDescription: "Xavier se sacrificou para salvar seus amigos. Seu corpo foi encontrado três dias depois, exausto, mas vivo. Ele passou 2 meses em coma. Quando acordou, não se lembrava de nada. Mephisto e Luquinha nunca mais gravaram. Este vídeo foi encontrado no cartão SD da câmera e entregue às autoridades. Por respeito, nunca foi publicado. Mas o sacrifício de Xavier salvou seus amigos e, de alguma forma, enfraqueceu a entidade permanentemente.",
+      choices: [
+        { text: "Recomeçar", next: "intro" },
+        { text: "Ver estatísticas", next: "stats" }
+      ]
+    },
+
+    mephisto_accepts: {
+      text: "Ele fica desapontado com a fala. Depois de alguns instantes pensando, decide continuar.\n\n__ Bora então entrar na sala galera.\n\nA porta parece estar emperrada. Xavier força, mas é como se ela estivesse sendo empurrada contra ele.\n\n__ Caraca, tá travadíssima.\n\n__ Es... espere... ... ... abra.\n\nEle empurra novamente e, para sua surpresa, ela abre com facilidade.",
+      background: "#020202",
+      speaker: "MEPHISTO",
+      vhsEffect: true,
+      glitchLevel: 3,
+      choices: [
+        { text: "Continuar", next: "surgery_room" }
+      ]
+    },
+
+    surgery_room: {
+      text: "A sala é como uma clássica sala de operação. Não há nada de especial. A única coisa que chama a atenção é um jaleco azul na cadeira ao fundo que, diferente do restante da sala, está completamente limpo.\n\n__ Ajuda... você... jaleco...\n\n__ Quer que a gente pegue o jaleco?",
+      background: "#030303",
+      speaker: "ANDRÉ",
+      vhsEffect: true,
+      glitchLevel: 3,
+      sound: "drone",
+      choices: [
+        { text: "Assistir", next: "who_takes_jacket" }
+      ]
+    },
+
+    who_takes_jacket: {
+      text: "__ Pode ser eu?\n\n__ ... ... Não...\n\n__ E o Luquinha?\n\n__ ... Não...\n\n__ Só sobrou você Mephisto... Vai lá, pelo canal cara... Tu é parte da gente.",
+      background: "#040404",
+      speaker: "XAVIER",
+      vhsEffect: true,
+      glitchLevel: 4,
+      choices: [
+        { text: "[Como espectador] Se você pudesse intervir...", next: "player_intervention" },
+        { text: "Apenas assistir o horror", next: "mephisto_takes_jacket" }
+      ]
+    },
+
+    player_intervention: {
+      text: "ÚLTIMA CHANCE DE ALTERAR O DESTINO:\n\nSe você pudesse gritar através da tela neste momento, o que diria?",
+      background: "#000000",
+      speaker: "ÚLTIMA ESCOLHA",
+      vhsEffect: true,
+      glitchLevel: 5,
+      choices: [
+        { text: "QUE XAVIER PEGUE O JALECO", next: "xavier_takes_jacket", state: { whoTakesJacket: 'xavier' } },
+        { text: "QUE LUQUINHA PEGUE", next: "luquinha_takes_jacket", state: { whoTakesJacket: 'luquinha' } },
+        { text: "QUE NINGUÉM PEGUE", next: "refuse_jacket", state: { whoTakesJacket: 'none' } },
+        { text: "Não intervir (Canon)", next: "mephisto_takes_jacket", state: { whoTakesJacket: 'mephisto' } }
+      ]
+    },
+
+    xavier_takes_jacket: {
+      text: "TIMELINE ALTERNATIVA:\n\nPor algum motivo, Xavier muda de ideia.\n\n__ Sabe de uma? Eu vou. Eu sou o líder afinal.\n\nEle se aproxima do jaleco e o veste. Por um momento, nada acontece. Então...\n\nXavier cai de joelhos. Seu corpo convulsiona. Quando levanta, seus olhos estão completamente negros.\n\nMas algo é diferente. Xavier é mais forte mentalmente. Ele luta contra a possessão.",
+      background: "#050000",
+      speaker: "XAVIER [ALT]",
+      vhsEffect: true,
+      glitchLevel: 6,
+      jumpScare: true,
+      sound: "scream",
+      choices: [
+        { text: "Ver o que acontece", next: "xavier_possessed_fight" }
+      ]
+    },
+
+    xavier_possessed_fight: {
+      text: "__ XA...VIER... LUTE!\n\n__ EU... ESTOU... LUTANDO!\n\nA voz dele oscila entre a dele e a da entidade. É uma batalha. A entidade é poderosa, mas Xavier tem algo que ela não esperava: determinação absoluta.\n\n__ MEU... CORPO... MEUS... AMIGOS... FORA!\n\nCom um grito primordial, Xavier se joga contra a parede. O impacto o nocauteia. A entidade é expelida.\n\n__ PEGUEM ELE! VAMOS EMBORA!",
+      background: "#0a0000",
+      speaker: "XAVIER [ALT]",
+      vhsEffect: true,
+      glitchLevel: 5,
+      sound: "static",
+      isEnding: true,
+      ending: "FINAL 8: A FORÇA DA VONTADE",
+      endingDescription: "Xavier foi possuído, mas sua força de vontade era maior que a da entidade. Ele conseguiu expulsá-la de seu corpo com puro determinismo. Ele sofreu um ferimento na cabeça com o impacto, mas sobreviveu. Este vídeo nunca foi publicado, mas Xavier mantém uma cópia como lembrança do dia em que venceu um demônio através de pura teimosia. Ele diz que às vezes ainda sente a presença tentando voltar, mas agora ele sabe como resistir.",
+      choices: [
+        { text: "Recomeçar", next: "intro" },
+        { text: "Ver estatísticas", next: "stats" }
+      ]
+    },
+
+    luquinha_takes_jacket: {
+      text: "TIMELINE ALTERNATIVA:\n\n__ Deixa eu ir. Eu sou o mais novo. Se algo der errado, vocês dois têm mais experiência pra lidar.\n\n__ Luquinha...\n\n__ É sério. Deixa comigo.\n\nLuquinha coloca a câmera no chão, ainda gravando, e se aproxima do jaleco. Ele o veste.\n\nImediatamente, ele congela. Então começa a rir. Um riso agudo, histérico, completamente diferente de sua voz.",
+      background: "#050000",
+      speaker: "LUQUINHA [ALT]",
+      vhsEffect: true,
+      glitchLevel: 6,
+      jumpScare: true,
+      sound: "scream",
+      choices: [
+        { text: "Ver o resultado", next: "luquinha_possessed" }
+      ]
+    },
+
+    luquinha_possessed: {
+      text: "Luquinha se vira. Mas não é mais Luquinha. O sorriso é largo demais. Os olhos, vazios.\n\n__ Finalmente... um jovem... tanta energia...\n\n__ LUQUINHA! LUTE!\n\nMas Luquinha não luta. Talvez não saiba como. A entidade o domina completamente. Xavier e Mephisto correm para a porta, mas ela se fecha.\n\nO último som na gravação são gritos. A câmera cai. Escuridão.\n\n[RECUPERADO DE: Arquivo Policial #2847-B]",
+      background: "#0a0000",
+      speaker: "ENTIDADE",
+      vhsEffect: true,
+      glitchLevel: 7,
+      sound: "scream",
+      jumpScare: true,
+      isEnding: true,
+      ending: "FINAL 9: O MAIS VULNERÁVEL",
+      endingDescription: "Luquinha, sendo o mais jovem e menos experiente espiritualmente, foi completamente dominado pela entidade. Sem resistência mental adequada, ele se tornou o hospedeiro perfeito. Este é o final mais próximo da história original. Os três foram encontrados mortos. O caso nunca foi resolvido oficialmente.",
+      choices: [
+        { text: "Recomeçar", next: "intro" },
+        { text: "Ver estatísticas", next: "stats" }
+      ]
+    },
+
+    refuse_jacket: {
+      text: "TIMELINE ALTERNATIVA:\n\nXavier olha para o jaleco. Olha para Mephisto. Para Luquinha. E toma uma decisão.\n\n__ Não. Ninguém vai pegar isso.\n\n__ ... O que?\n\n__ Você ouviu André. Nós não vamos pegar seu jaleco. Seja lá o que você é, não vamos cair nessa.\n\n__ ...IN...SOLENTES...\n\nA voz muda completamente. Profunda. Raivosa.",
+      background: "#000000",
+      speaker: "XAVIER [ALT]",
+      vhsEffect: true,
+      glitchLevel: 5,
+      choices: [
+        { text: "Ver o que acontece", next: "entity_revealed" }
+      ]
+    },
+
+    entity_revealed: {
+      text: "O jaleco levita. As luzes piscam violentamente. A temperatura despenca.\n\nMas a porta... permanece aberta.\n\n__ CORRAM!\n\nEles correm. O jaleco os persegue, flutuando pelo corredor. Mas sem um hospedeiro, a entidade é limitada. Eles chegam à saída.\n\nQuando olham para trás, o jaleco está parado na porta, impossibilitado de sair. Uma figura se forma ao redor dele. Um homem de meia-idade, expressão de ódio puro.\n\nE então, desaparece.",
+      background: "#001000",
+      speaker: "TODOS",
+      vhsEffect: true,
+      glitchLevel: 6,
+      jumpScare: true,
+      sound: "scream",
+      isEnding: true,
+      ending: "FINAL 10: RECUSA SÁBIA",
+      endingDescription: "Vocês se recusaram a cair na armadilha. Ao não vestir o jaleco, negaram à entidade o que ela precisava: um hospedeiro. Este vídeo foi publicado e se tornou um fenômeno. 20 milhões de visualizações. O prédio foi demolido 6 meses depois. O jaleco nunca foi encontrado. Alguns dizem que ele ainda procura por alguém para vesti-lo...",
+      choices: [
+        { text: "Recomeçar", next: "intro" },
+        { text: "Ver estatísticas", next: "stats" }
+      ]
+    },
+
+    mephisto_takes_jacket: {
+      text: "__ Esse é meu garoto. Espírito, ele vai pegar.\n\n__ ... Sim... obrigado...\n\n__ Filma aí Luquinha.\n\nMephisto se aproxima da cadeira, estende a mão mas a retém novamente. Olha sobre os ombros para os amigos, e suspira claramente por descontentamento. Então estende a mão e toca o jaleco.\n\n__ E aí cara?",
+      background: "#030303",
+      speaker: "MEPHISTO",
+      vhsEffect: true,
+      glitchLevel: 4,
+      sound: "drone",
+      choices: [
+        { text: "Continuar assistindo", next: "possession" }
+      ]
+    },
+
+    possession: {
+      text: "Ele fica parado, congelado naquela posição. Isso continua por alguns minutos.\n\n__ Cara, tá tudo bem?\n\n__ Xavier olha o medidor. Tá louco.\n\nDepois de alguns minutos, ele puxa o jaleco e veste.\n\nUm suspiro bem profundo, como de quem toma fôlego. Expirando com muita satisfação em fazê-lo.\n\n__ Aaaah...\n\n__ Gabriel, fala comigo cara...",
+      background: "#040404",
+      speaker: "MEPHISTO",
+      vhsEffect: true,
+      glitchLevel: 5,
+      sound: "static",
+      choices: [
+        { text: "...", next: "transformation" }
+      ]
+    },
+
+    transformation: {
+      text: "A figura continua virada em direção à cadeira. Ela faz um movimento com a mão, e repentinamente a porta atrás deles fecha com violência.\n\nNisso o medidor de campo começa a enlouquecer, e o microfone começa a criar ruídos assustadores de vozes como se estivessem sendo torturadas.\n\nGritos, zumbidos, palavrões, pânico. Tudo se resume a palavras desesperadas.\n\n__ Ai... meu... Deus...",
+      background: "#0a0000",
+      speaker: "XAVIER / LUQUINHA",
+      vhsEffect: true,
+      glitchLevel: 7,
+      sound: "scream",
+      jumpScare: true,
+      choices: [
+        { text: "Assistir o horror final", next: "final_reveal" }
+      ]
+    },
+
+    final_reveal: {
+      text: "A figura começa lentamente a virar para eles, o que faz as vozes aumentarem de volume absurdamente.\n\nQuando a figura completa seu movimento, é nítido que não é seu amigo que estava à sua frente.\n\nUm sorriso quase maior que o de um ser humano normal formava uma careta macabra. Olhos quase saltando para fora, sobrancelhas elevadas, um olhar de cima para baixo.\n\n__ Bem-vindos... a minha sala de cirurgia.",
+      background: "#0f0000",
+      speaker: "DR. ANDRÉ FELICIO",
+      vhsEffect: true,
+      glitchLevel: 8,
+      sound: "scream",
+      jumpScare: true,
+      choices: [
+        { text: "...", next: "camera_falls" }
+      ]
+    },
+
+    camera_falls: {
+      text: "A câmera cai. Com o impacto, o vídeo para de funcionar. Daí em diante, tudo que se tem são gritos assustadores.\n\n[ÁUDIO CORROMPIDO]\n[IMAGEM CORROMPIDA]\n[RECUPERANDO DADOS...]\n\n...\n\nGRITOS\nGRITOS\nGRITOS\n\n[FIM DA GRAVAÇÃO]\n\n[EVIDÊNCIA #2847-A]",
+      background: "#000000",
+      speaker: "N/A",
+      vhsEffect: true,
+      glitchLevel: 10,
+      sound: "scream",
+      jumpScare: true,
+      choices: [
+        { text: "Ver relatório policial", next: "police_report" }
+      ]
+    },
+
+    police_report: {
+      text: "[RELATÓRIO POLICIAL - CONFIDENCIAL]\n\n__ Mas que... merda... é a única evidência?\n\n__ Infelizmente tenente. Fomos chamados por causa dos gritos que foram ouvidos do bar na frente da entrada. Foram só essas três vítimas?\n\n__ Fora os danos na estrutura, foram encontrados os corpos de Lucas Moreira Filho, Heitor Xavier Dias e Gabriel Pimenta Pereira. Os corpos de Lucas e Heitor foram brutalmente feridos. Vísceras expostas...",
+      background: "#0a0a0a",
+      speaker: "POLÍCIA",
+      vhsEffect: true,
+      glitchLevel: 2,
+      choices: [
+        { text: "Continuar lendo", next: "police_details" }
+      ]
+    },
+
+    police_details: {
+      text: "__ Os cortes foram cirúrgicos, mas os estragos com a precisão de um açougueiro. Órgãos trocados de lugar, olhos arrancados de maneira cirúrgica, testículos retirados, extrações de medula óssea.\n\n__ Isso explica os gritos...\n\n__ Também foi encontrado na amostra sanguínea um estimulante. Ao que dá a entender, estiveram conscientes até o fim.\n\n__ Santo Deus...",
+      background: "#050505",
+      speaker: "POLÍCIA",
+      vhsEffect: true,
+      glitchLevel: 3,
+      choices: [
+        { text: "Continuar", next: "third_victim" }
+      ]
+    },
+
+    third_victim: {
+      text: "__ E quanto ao outro, morreu de que?\n\n__ Não se sabe ao certo. Os exames apontam um cansaço extremo. Mas nada para declarar como causa mortis.\n\n__ Que situação horripilante... Fechem a área. Entre em contato com os donos da propriedade. Isso não parece algo que a polícia resolveria. E em hipótese alguma libere esse vídeo. Fale com a imprensa local e diga que foi um suicídio coletivo. Não deixe os boatos surgirem. Essa história vai morrer aqui.\n\n__ Certo tenente. Imediatamente.",
+      background: "#030303",
+      speaker: "POLÍCIA",
+      vhsEffect: true,
+      glitchLevel: 4,
+      isEnding: true,
+      ending: "FINAL CANON: CAÇA E CAÇADOR",
+      endingDescription: "Esta é a história original. Os três youtubers morreram de forma brutal no Hospital Espírita Abandonado. Oficialmente, foi declarado como suicídio coletivo. Mas você viu o vídeo. Você sabe a verdade. O caso foi arquivado. O prédio continua de pé. E às vezes, à noite, moradores locais ainda ouvem gritos...",
+      choices: [
+        { text: "Recomeçar e tentar salvar eles", next: "intro" },
+        { text: "Ver estatísticas", next: "stats" }
+      ]
+    },
+
+    stats: {
+      text: "ESTATÍSTICAS DO JOGO\n\n━━━━━━━━━━━━━━━━━━━━\n\nVocê descobriu quantos finais?\n\nTOTAL DE FINAIS: 10\n\n1. Intuição Salvadora\n2. Fuga Desesperada\n3. Investigadores Experientes\n4. Os Libertadores\n5. Contenção Espiritual\n6. A Amizade Venceu\n7. O Sacrifício do Líder\n8. A Força da Vontade\n9. O Mais Vulnerável\n10. Recusa Sábia\n\n+ FINAL CANON: Caça e Caçador\n\n━━━━━━━━━━━━━━━━━━━━\n\nObrigado por jogar!",
+      background: "#0a0a0a",
+      speaker: "FIM",
+      vhsEffect: true,
+      isEnding: true,
+      choices: [
+        { text: "Jogar novamente", next: "intro" }
+      ]
+    }
+  }
+
+// Complete cultural translations for ALL scenes
+const SCENE_TRANSLATIONS = {
+    intro: {
+        en: { text: "You're a viewer watching the last video posted by the 'Fearless' channel. The video starts with interference..." },
+        it: { text: "Sei uno spettatore che guarda l'ultimo video pubblicato dal canale 'Senza Paura'. Il video inizia con interferenze..." }
+    },
+    video_start: {
+        en: { text: "__ You there? Testing, 1, 2. Can we start? Hey my friends, welcome to the Fearless channel, I'm Xavier, here with me are Mephisto and Luquinha on camera. We were challenged to come to a place that, from what they said, is where many voices are heard and many shadows are seen...", speaker: 'XAVIER' },
+        it: { text: "__ Ci siete? Test, 1, 2. Possiamo iniziare? Ciao amici, benvenuti al canale Senza Paura, sono Xavier, qui con me ci sono Mephisto e Luquinha alla telecamera. Siamo stati sfidati a venire in un luogo che, da quanto dicono, è dove si sentono molte voci e si vedono molte ombre...", speaker: 'XAVIER' }
+    },
+    location_reveal: {
+        en: { text: "__ But tell us where we are, Mephisto.\n\n__ At the abandoned spiritist hospital in Birigui. The Felicio Luchini asylum.\n\n__ That's right, you guys gave us this mission, and we're here to complete it. So let's head inside.", speaker: 'MEPHISTO' },
+        it: { text: "__ Ma dicci dove siamo, Mephisto.\n\n__ All'ospedale spiritista abbandonato di Birigui. Il manicomio Felicio Luchini.\n\n__ Esatto, voi ci avete dato questa missione, e siamo qui per completarla. Quindi entriamo.", speaker: 'MEPHISTO' }
+    },
+    entrance: {
+        en: { text: "__ As you can see, the place is abandoned. What time is it?\n\n__ Half past midnight.\n\n__ Thanks Luquinha, now it's past midnight, so let's turn on our equipment and see what happens.", speaker: 'XAVIER' },
+        it: { text: "__ Come potete vedere, il posto è abbandonato. Che ore sono?\n\n__ Mezzanotte e mezza.\n\n__ Grazie Luquinha, ora è passata la mezzanotte, quindi accendiamo l'attrezzatura e vediamo cosa succede.", speaker: 'XAVIER' }
+    },
+    warning_ignored: {
+        en: { text: "__ Whoa, the field meter is already going crazy.\n\n__ Damn, and we're just at the door. Film the meter here, Luquinha.\n\n__ Holy crap, the thing is flashing.\n\n__ Hahaha yeah bro, come fearless 'cause today we got it.", speaker: 'MEPHISTO' },
+        it: { text: "__ Ehi, il misuratore di campo sta già impazzendo.\n\n__ Cazzo, e siamo solo alla porta. Filma il misuratore qui, Luquinha.\n\n__ Merda, la cosa sta lampeggiando.\n\n__ Hahaha sì amico, vieni senza paura perché oggi ce l'abbiamo.", speaker: 'MEPHISTO' }
+    },
+    forced_door: {
+        en: { text: "They force the door.\n\n__ Actually, it was easier than I expected.\n\n__ Good thing, right.\n\n__ Well then, ladies and gentlemen, now begins our night hunt. Mephisto my dear, give the folks some context about what this asylum is.", speaker: 'XAVIER' },
+        it: { text: "Forzano la porta.\n\n__ In realtà, è stato più facile del previsto.\n\n__ Meno male, no.\n\n__ Allora, signore e signori, ora inizia la nostra caccia notturna. Mephisto mio caro, dai un contesto alla gente su cos'è questo manicomio.", speaker: 'XAVIER' }
+    },
+    hospital_history: {
+        en: { text: "__ This wasn't a normal asylum. Those who are spiritualists or have relatives who attend have probably heard of spiritual surgeries. Mediums would come and invoke spirits of great doctors from history, and these spirits would perform surgeries from their plane. No medicines or surgical tools were necessary. But the real problem was that it didn't always work.", speaker: 'MEPHISTO' },
+        it: { text: "__ Questo non era un manicomio normale. Chi è spiritista o ha parenti che frequentano probabilmente ha sentito parlare di chirurgie spirituali. I medium venivano e invocavano spiriti di grandi medici della storia, e questi spiriti eseguivano chirurgie dal loro piano. Non erano necessari medicine o strumenti chirurgici. Ma il vero problema era che non funzionava sempre.", speaker: 'MEPHISTO' }
+    },
+    first_detection: {
+        en: { text: "__ Hey, I think someone's sympathizing with your story, man. It's flashing like crazy.\n\n__ Want to turn on the microphone? Try to catch some signal?\n\n__ Let's go. Let's see what happens.", speaker: 'XAVIER' },
+        it: { text: "__ Ehi, penso che qualcuno stia simpatizzando con la tua storia, amico. Sta lampeggiando come un pazzo.\n\n__ Vuoi accendere il microfono? Provare a catturare qualche segnale?\n\n__ Andiamo. Vediamo cosa succede.", speaker: 'XAVIER' }
+    },
+    first_voice: {
+        en: { text: "__ GOOOooo....\n\n__ Wait, go back, go back. Caught something.\n\n__ Goooooo...aaawwway... aaaa.\n\n__ Spirit? What are you trying to say?\n\n__ What a heavy voice...\n\n__ Gooo... awww...aaay", speaker: 'UNKNOWN VOICE' },
+        it: { text: "__ VAAAaaa....\n\n__ Aspetta, torna indietro, torna indietro. Ha catturato qualcosa.\n\n__ Vaaaaa...teeeene... aaaa.\n\n__ Spirito? Cosa stai cercando di dire?\n\n__ Che voce pesante...\n\n__ Vaaa... teee...neee", speaker: 'VOCE SCONOSCIUTA' }
+    },
+    voice_interpretation: {
+        en: { text: "__ Is he telling us to leave?\n\n__ I understood that too.\n\n__ Do you want us to leave? Want us to leave the place?\n\n__ Pleee.. pleee...\n\nAnother voice appears. Completely different.\n\n__ Hello.", speaker: 'NEW VOICE' },
+        it: { text: "__ Ci sta dicendo di andarcene?\n\n__ Ho capito anche io.\n\n__ Vuoi che ce ne andiamo? Vuoi che lasciamo il posto?\n\n__ Peeer.. faaaa...\n\nAppare un'altra voce. Completamente diversa.\n\n__ Ciao.", speaker: 'NUOVA VOCE' }
+    },
+    andre_appears: {
+        en: { text: "__ Another spirit? Hello. Are you okay? What happened to the other voice?\n\n__ ... Well... yes... sleeping.\n\n__ Weird... creepy.\n\n__ There's a strange energy, man...", speaker: 'ANDRÉ' },
+        it: { text: "__ Un altro spirito? Ciao. Stai bene? Cosa è successo all'altra voce?\n\n__ ... Bene... sì... dormendo.\n\n__ Strano... inquietante.\n\n__ C'è un'energia strana, amico...", speaker: 'ANDRÉ' }
+    },
+    mephisto_warning: {
+        en: { text: "__ So what? Our channel is fearless, remember.\n\n__ That's right.\n\n__ But it's not normal, man... You both know I feel things more... that other voice, it seemed to be screaming in desperation...\n\n__ Mephisto... relax, dude. I'm not going to tarnish the channel's reputation for a feeling... fearless, man.", speaker: 'MEPHISTO' },
+        it: { text: "__ E allora? Il nostro canale è senza paura, ricorda.\n\n__ Esatto.\n\n__ Ma non è normale, amico... Voi due sapete che sento le cose di più... quell'altra voce, sembrava urlare per disperazione...\n\n__ Mephisto... rilassati, amico. Non rovinerò la reputazione del canale per una sensazione... senza paura, amico.", speaker: 'MEPHISTO' }
+    },
+    listen_to_mephisto: {
+        en: { text: "ALTERNATIVE TIMELINE:\n\nXavier thinks for a moment...\n\n__ You know what? You're right, Mephisto. This energy is too strange. Let's go back and investigate better first. We can come back another day more prepared.\n\n__ Thanks, partner. I wasn't feeling good anyway.\n\nThey start walking back to the exit...", speaker: 'XAVIER [ALT]' },
+        it: { text: "TIMELINE ALTERNATIVA:\n\nXavier pensa per un momento...\n\n__ Sai una cosa? Hai ragione, Mephisto. Questa energia è troppo strana. Torniamo indietro e indaghiamo meglio prima. Possiamo tornare un altro giorno più preparati.\n\n__ Grazie, amico. Non mi sentivo bene comunque.\n\nCominciano a camminare verso l'uscita...", speaker: 'XAVIER [ALT]' }
+    },
+    alternative_escape_attempt: {
+        en: { text: "But when they reach the entrance door...\n\n__ Dude... the door is locked.\n\n__ What do you mean? We just came in.\n\n__ It's locked from outside.\n\nThe field meter starts going crazy. All readings spike to maximum.\n\n__ ... Cannot... leave...\n\n\"André's\" voice sounds much more threatening now.", speaker: 'ANDRÉ' },
+        it: { text: "Ma quando arrivano alla porta d'ingresso...\n\n__ Amico... la porta è chiusa.\n\n__ Cosa intendi? Siamo appena entrati.\n\n__ È chiusa dall'esterno.\n\nIl misuratore di campo inizia a impazzire. Tutte le letture salgono al massimo.\n\n__ ... Non... potete... uscire...\n\nLa voce di \"André\" suona molto più minacciosa ora.", speaker: 'ANDRÉ' }
+    },
+    force_door_alt: {
+        en: { text: "__ LET'S GO! ALL TOGETHER!\n\nThey throw themselves against the door with all their strength. Once. Twice. Three times.\n\nThe door begins to give way. On the fourth attempt, it opens!\n\n__ RUN!\n\nThey run out of the asylum. The camera is shaking violently. When they look back, they see a figure in the second floor window, watching.\n\nBut they are OUT.", speaker: 'XAVIER', ending: "ENDING 1: SAVING INTUITION", endingDescription: "You listened to Mephisto's instincts and managed to escape before it was too late. The video ends with them panting, but alive." },
+        it: { text: "__ ANDIAMO! TUTTI INSIEME!\n\nSi gettano contro la porta con tutta la loro forza. Una volta. Due volte. Tre volte.\n\nLa porta inizia a cedere. Al quarto tentativo, si apre!\n\n__ CORRETE!\n\nEscono correndo dal manicomio. La telecamera trema violentemente. Quando si voltano indietro, vedono una figura alla finestra del secondo piano, che osserva.\n\nMa sono FUORI.", speaker: 'XAVIER', ending: "FINALE 1: INTUIZIONE SALVIFICA", endingDescription: "Avete ascoltato gli istinti di Mephisto e siete riusciti a scappare prima che fosse troppo tardi. Il video finisce con loro ansimanti, ma vivi." }
+    },
+    search_exit_alt: {
+        en: { text: "__ Let's look for another exit! There must be an emergency door!\n\nThey run through the corridors. Mephisto finds a window.\n\n__ HERE! THIS WINDOW!\n\n__ It's the second floor, man!\n\n__ BETTER TO BREAK A LEG THAN STAY HERE!\n\nLuquinha throws the camera out the window first, then they jump one by one.", speaker: 'MEPHISTO', ending: "ENDING 2: DESPERATE ESCAPE", endingDescription: "You escaped by jumping from a second floor window. Xavier fractured his ankle, but everyone survived." },
+        it: { text: "__ Cerchiamo un'altra uscita! Deve esserci una porta di emergenza!\n\nCorrono per i corridoi. Mephisto trova una finestra.\n\n__ QUI! QUESTA FINESTRA!\n\n__ È il secondo piano, amico!\n\n__ MEGLIO ROMPERSI UNA GAMBA CHE RESTARE QUI!\n\nLuquinha getta la telecamera fuori dalla finestra per prima, poi saltano uno per uno.", speaker: 'MEPHISTO', ending: "FINALE 2: FUGA DISPERATA", endingDescription: "Siete scappati saltando da una finestra del secondo piano. Xavier si è fratturato la caviglia, ma tutti sono sopravvissuti." }
+    },
+    stats: {
+        en: { text: "GAME STATISTICS\n\n━━━━━━━━━━━━━━━━━━━━\n\nHow many endings did you discover?\n\nTOTAL ENDINGS: 10\n\n1. Saving Intuition\n2. Desperate Escape\n3. Experienced Investigators\n4. The Liberators\n5. Spiritual Containment\n6. Friendship Won\n7. The Leader's Sacrifice\n8. The Force of Will\n9. The Most Vulnerable\n10. Wise Refusal\n\n+ CANON ENDING: Hunter and Hunted\n\nThanks for playing!", speaker: 'END' },
+        it: { text: "STATISTICHE DEL GIOCO\n\n━━━━━━━━━━━━━━━━━━━━\n\nQuanti finali hai scoperto?\n\nFINALI TOTALI: 10\n\n1. Intuizione Salvifica\n2. Fuga Disperata\n3. Investigatori Esperti\n4. I Liberatori\n5. Contenimento Spirituale\n6. L'Amicizia Ha Vinto\n7. Il Sacrificio del Leader\n8. La Forza della Volontà\n9. Il Più Vulnerabile\n10. Rifiuto Saggio\n\n+ FINALE CANONICO: Cacciatore e Preda\n\nGrazie per aver giocato!", speaker: 'FINE' }
+    }
+};
+
+// Choice translations
+const CHOICE_TRANS = {
+    en: {'▶ PLAY':'▶ PLAY','Continuar':'Continue','Continuar assistindo':'Keep watching','Assistir':'Watch','Ouvir a explicação':'Hear the explanation','Recomeçar':'Restart','Ver estatísticas':'View statistics','Jogar novamente':'Play again','[Nos comentários] Não entrem!':"[In comments] Don't go in!",'Continuar assistindo em silêncio':'Keep watching silently','[Se você fosse o Xavier] Ouvir o Mephisto':'[If you were Xavier] Listen to Mephisto','[Se você fosse o Xavier] Continuar a investigação':'[If you were Xavier] Continue investigation','Apenas assistir':'Just watch','Assistir o que acontece':'Watch what happens','Tentar arrombar a porta':'Try to break down the door','Procurar outra saída':'Look for another exit','▶ Continuar':'▶ Continue','Continuar lendo':'Keep reading','SAIR IMEDIATAMENTE':'EXIT IMMEDIATELY','Confrontar a entidade':'Confront the entity','Usar os equipamentos':'Use equipment','Tentar rezar':'Try to pray','Seguir o sinal':'Follow the signal','[Investigar antes] Perguntar mais sobre André':'[Investigate first] Ask more about André','Pressionar para mais respostas':'Press for more answers','Deixar pra lá e seguir':'Let it go and continue','Recusar o desafio':'Refuse the challenge','Deixar Mephisto vestir':'Let Mephisto wear it','Vestir você mesmo':'Wear it yourself','Fazer Luquinha vestir':'Make Luquinha wear it','Recusar-se a vestir':'Refuse to wear it','Assistir o horror final':'Watch the final horror','Ver relatório policial':'View police report','Recomeçar e tentar salvar eles':'Restart and try to save them'},
+    it: {'▶ PLAY':'▶ RIPRODUCI','Continuar':'Continua','Continuar assistindo':'Continua a guardare','Assistir':'Guarda','Ouvir a explicação':'Ascolta la spiegazione','Recomeçar':'Ricomincia','Ver estatísticas':'Vedi statistiche','Jogar novamente':'Gioca di nuovo','[Nos comentários] Não entrem!':'[Nei commenti] Non entrate!','Continuar assistindo em silêncio':'Continua a guardare in silenzio','[Se você fosse o Xavier] Ouvir o Mephisto':'[Se tu fossi Xavier] Ascolta Mephisto','[Se você fosse o Xavier] Continuar a investigação':"[Se tu fossi Xavier] Continua l'indagine",'Apenas assistir':'Guarda soltanto','Assistir o que acontece':'Guarda cosa succede','Tentar arrombar a porta':'Prova a sfondare la porta','Procurar outra saída':"Cerca un'altra uscita",'▶ Continuar':'▶ Continua','Continuar lendo':'Continua a leggere','SAIR IMEDIATAMENTE':'ESCI IMMEDIATAMENTE','Confrontar a entidade':"Confronta l'entità",'Usar os equipamentos':"Usa l'attrezzatura",'Tentar rezar':'Prova a pregare','Seguir o sinal':'Segui il segnale','[Investigar antes] Perguntar mais sobre André':'[Investiga prima] Chiedi di più su André','Pressionar para mais respostas':'Premi per più risposte','Deixar pra lá e seguir':'Lascia perdere e continua','Recusar o desafio':'Rifiuta la sfida','Deixar Mephisto vestir':'Lascia che Mephisto lo indossi','Vestir você mesmo':'Indossalo tu stesso','Fazer Luquinha vestir':'Fai indossare a Luquinha','Recusar-se a vestir':'Rifiutati di indossare','Assistir o horror final':"Guarda l'orrore finale",'Ver relatório policial':'Vedi rapporto di polizia','Recomeçar e tentar salvar eles':'Ricomincia e prova a salvarli'}
+};
+
+const UI_TRANS = {
+    pt: {sound_on:'🔊 Som ON',sound_off:'🔇 Som OFF',rec:'REC'},
+    en: {sound_on:'🔊 Sound ON',sound_off:'🔇 Sound OFF',rec:'REC'},
+    it: {sound_on:'🔊 Suono ON',sound_off:'🔇 Suono OFF',rec:'REC'}
+};
+
+class Game {
+    constructor() {
+        this.language = null;
+        this.currentScene = 'intro';
+        this.soundEnabled = true;
+        this.audioCtx = null;
+        this.gameState = {trustMephisto: 0};
+        this.init();
+    }
+    
+    init() {
+        try { this.audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
+        this.render();
+    }
+    
+    selectLanguage(lang) {
+        this.language = lang;
+        this.render();
+    }
+    
+    translateChoice(text) {
+        if (!this.language || this.language === 'pt') return text;
+        return CHOICE_TRANS[this.language][text] || text;
+    }
+    
+    getSceneContent(sceneKey) {
+        const orig = story[sceneKey];
+        if (!orig) return null;
+        if (!this.language || this.language === 'pt' || !SCENE_TRANSLATIONS[sceneKey]) return orig;
+        const trans = SCENE_TRANSLATIONS[sceneKey][this.language];
+        if (trans) {
+            return {
+                ...orig,
+                text: trans.text || orig.text,
+                speaker: trans.speaker !== undefined ? trans.speaker : orig.speaker,
+                ending: trans.ending || orig.ending,
+                endingDescription: trans.endingDescription || orig.endingDescription
+            };
+        }
+        return orig;
+    }
+    
+    playClick() {
+        if (!this.soundEnabled || !this.audioCtx) return;
+        try {
+            const osc = this.audioCtx.createOscillator();
+            const gain = this.audioCtx.createGain();
+            osc.frequency.value = 800;
+            gain.gain.setValueAtTime(0.1, this.audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, this.audioCtx.currentTime + 0.05);
+            osc.connect(gain);
+            gain.connect(this.audioCtx.destination);
+            osc.start();
+            osc.stop(this.audioCtx.currentTime + 0.05);
+        } catch(e) {}
+    }
+    
+    goToScene(nextScene, stateChanges = {}) {
+        this.playClick();
+        this.gameState = {...this.gameState, ...stateChanges};
+        this.currentScene = nextScene;
+        this.render();
+        window.scrollTo(0, 0);
+    }
+    
+    render() {
+        const ui = UI_TRANS[this.language || 'pt'];
+        
+        if (!this.language) {
+            document.getElementById('app').innerHTML = `
+                <div class="lang-screen">
+                    <div class="lang-title">CAÇA E CAÇADOR<br><span style="font-size:1.2rem;">HUNTER AND HUNTED • CACCIATORE E PREDA</span></div>
+                    <div class="lang-subtitle">SELECT LANGUAGE • SELECIONE O IDIOMA • SELEZIONA LINGUA</div>
+                    <div class="lang-buttons">
+                        <button class="lang-btn" onclick="game.selectLanguage('pt')">🇧🇷 Português (Brasil)</button>
+                        <button class="lang-btn" onclick="game.selectLanguage('en')">🇺🇸 English</button>
+                        <button class="lang-btn" onclick="game.selectLanguage('it')">🇮🇹 Italiano</button>
+                    </div>
+                </div>
+            `;
+            return;
+        }
+        
+        const scene = this.getSceneContent(this.currentScene);
+        if (!scene) {
+            document.getElementById('app').innerHTML = '<div style="color:red;padding:2rem;">Scene not found</div>';
+            return;
+        }
+        
+        const bg = scene.background || '#000';
+        const hasVHS = scene.vhsEffect;
+        const glitchClass = scene.glitchLevel > 0 ? 'glitch' : '';
+        
+        let choicesHTML = '';
+        if (scene.choices) {
+            choicesHTML = '<div class="choices">';
+            scene.choices.forEach((choice) => {
+                const translatedText = this.translateChoice(choice.text);
+                const nextScene = choice.next || 'intro';
+                const stateStr = choice.state ? JSON.stringify(choice.state).replace(/"/g, '&quot;') : '{}';
+                choicesHTML += `<button class="choice-btn" onclick="game.goToScene('${nextScene}', ${stateStr})">&gt; ${translatedText}</button>`;
+            });
+            choicesHTML += '</div>';
+        }
+        
+        let endingHTML = '';
+        if (scene.isEnding && scene.ending) {
+            endingHTML = `
+                <div class="ending-box">
+                    <div class="ending-title">${scene.ending}</div>
+                    ${scene.endingDescription ? `<div class="ending-desc">${scene.endingDescription}</div>` : ''}
+                </div>
+            `;
+        }
+        
+        document.getElementById('app').innerHTML = `
+            <div class="game-container ${glitchClass}" style="background:${bg}">
+                ${hasVHS ? '<div class="vhs-overlay"></div><div class="grain"></div>' : ''}
+                <div class="rec"><div class="rec-dot"></div> ${ui.rec}</div>
+                <div class="controls">
+                    <select class="lang-select" onchange="game.language=this.value;game.render();">
+                        <option value="pt" ${this.language==='pt'?'selected':''}>🇧🇷 PT</option>
+                        <option value="en" ${this.language==='en'?'selected':''}>🇺🇸 EN</option>
+                        <option value="it" ${this.language==='it'?'selected':''}>🇮🇹 IT</option>
+                    </select>
+                    <button class="control-btn" onclick="game.soundEnabled=!game.soundEnabled;game.render();">
+                        ${this.soundEnabled ? ui.sound_on : ui.sound_off}
+                    </button>
+                </div>
+                <div class="game-box">
+                    ${scene.speaker ? `<div class="speaker">📻 ${scene.speaker}</div>` : ''}
+                    <div class="text">${scene.text}</div>
+                    ${endingHTML}
+                    ${choicesHTML}
+                </div>
+            </div>
+        `;
+    }
+}
+
+const game = new Game();
+</script>
+</body>
+</html>
